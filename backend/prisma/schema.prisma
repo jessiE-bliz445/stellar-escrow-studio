@@ -1,0 +1,90 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Escrow {
+  id              String    @id @default(cuid())
+  contractId      String    @unique
+  depositor       String
+  beneficiary     String
+  tokenAddress    String
+  totalAmount     BigInt
+  releasedAmount  BigInt    @default(0)
+  status          EscrowStatus @default(ACTIVE)
+  metadata        String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  milestones      Milestone[]
+  disputes        Dispute[]
+  events          EscrowEvent[]
+
+  @@index([depositor])
+  @@index([beneficiary])
+}
+
+model Milestone {
+  id          String          @id @default(cuid())
+  escrowId    String
+  onChainId   Int
+  description String
+  pct         Int
+  status      MilestoneStatus @default(PENDING)
+  submittedAt DateTime?
+  releasedAt  DateTime?
+
+  escrow      Escrow @relation(fields: [escrowId], references: [id])
+}
+
+model Dispute {
+  id          String        @id @default(cuid())
+  escrowId    String
+  milestoneId String
+  raisedBy    String
+  status      DisputeStatus @default(OPEN)
+  votes       Int           @default(0)
+  resolution  String?
+  createdAt   DateTime      @default(now())
+  resolvedAt  DateTime?
+
+  escrow      Escrow @relation(fields: [escrowId], references: [id])
+}
+
+model EscrowEvent {
+  id        String   @id @default(cuid())
+  escrowId  String
+  type      String
+  payload   Json
+  ledger    Int
+  createdAt DateTime @default(now())
+
+  escrow    Escrow @relation(fields: [escrowId], references: [id])
+
+  @@index([escrowId])
+}
+
+enum EscrowStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum MilestoneStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  DISPUTED
+  RELEASED
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}

@@ -1,0 +1,13 @@
+{
+  "name": "stellar-escrow-studio",
+  "private": true,
+  "workspaces": ["backend", "frontend", "sdk"],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace=frontend\" \"npm run start:dev --workspace=backend\"",
+    "build:contracts": "bash scripts/build-contracts.sh",
+    "deploy:testnet": "bash scripts/deploy-testnet.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  }
+}
